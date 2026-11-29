@@ -97,8 +97,16 @@ describe('PublicRotaBoard — grid', () => {
       'Spotters / Loaders',
       'Weigh-in',
     ]);
-    expect(rota.getByText('Farida')).toBeInTheDocument();
-    expect(rota.getByText('Mike R')).toBeInTheDocument();
+    // A name is a button: tapping a name too long for its slot shows it in full.
+    expect(rota.getByRole('button', { name: 'Farida' })).toBeInTheDocument();
+    expect(rota.getByRole('button', { name: 'Mike R' })).toBeInTheDocument();
+  });
+
+  it('keeps names on one line, cut off with dots, rather than wrapping on a phone', () => {
+    renderBoard(sections);
+    const name = wholeRota().getByRole('button', { name: 'Farida' });
+    expect(name.className.split(' ')).toEqual(expect.arrayContaining(['truncate', 'max-lg:w-0', 'max-lg:min-w-full']));
+    expect(name.className).not.toContain('wrap-anywhere');
   });
 
   it('shows one sign-up button per open slot', () => {

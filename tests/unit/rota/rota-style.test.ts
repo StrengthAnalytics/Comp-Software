@@ -72,6 +72,17 @@ describe('rotaGridClasses', () => {
     expect(classes.filledSlot.split(' ')).not.toContain('truncate');
   });
 
+  it('can keep a long name on one line on a small screen too, without widening its column', () => {
+    for (const squeezed of [false, true]) {
+      const classes = rotaGridClasses(DEFAULT_ROTA_STYLE, { squeezed, cutLongNames: true });
+      const slot = classes.filledSlot.split(' ');
+      expect(slot).toEqual(expect.arrayContaining(['truncate', 'max-lg:w-0', 'max-lg:min-w-full', 'bg-emerald-400']));
+      expect(slot).not.toContain('wrap-anywhere');
+      // Only names are cut; an open slot is unchanged.
+      expect(classes.openSlot).toBe(rotaGridClasses(DEFAULT_ROTA_STYLE, { squeezed }).openSlot);
+    }
+  });
+
   it('tightens the slots of a squeezed grid on a phone only', () => {
     const usual = rotaGridClasses(DEFAULT_ROTA_STYLE);
     const squeezed = rotaGridClasses(DEFAULT_ROTA_STYLE, { squeezed: true });

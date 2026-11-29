@@ -33,6 +33,9 @@ type RotaGridProps = {
   sections: RotaGridSection[];
   // The organiser's formatting choices; the default look when not given.
   look?: RotaStyle;
+  // Keep every name on one line on a small screen, cut off with "…" (the public board). Otherwise a
+  // long name wraps there.
+  cutLongNames?: boolean;
   // Renders one filled slot (a volunteer's name). Defaults to a plain coloured label. `classes`
   // carries the slot looks so a caller's button matches the grid.
   renderFilled?: (role: RotaGridRole, volunteer: { key: string; name: string }, classes: RotaGridClasses) => ReactNode;
@@ -168,12 +171,18 @@ function MoreToTheRight({
   );
 }
 
-export function RotaGrid({ sections, look = DEFAULT_ROTA_STYLE, renderFilled, renderOpen }: RotaGridProps) {
+export function RotaGrid({
+  sections,
+  look = DEFAULT_ROTA_STYLE,
+  cutLongNames = false,
+  renderFilled,
+  renderOpen,
+}: RotaGridProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const grid = buildRotaGrid<RotaGridRole, RotaGridSection>(sections);
   const hasDayLabels = grid.dayGroups.some((group) => group.label !== null);
   const squeezed = grid.columns.length === ROTA_PHONE_SQUEEZE_COLUMNS;
-  const classes = rotaGridClasses(look, { squeezed });
+  const classes = rotaGridClasses(look, { squeezed, cutLongNames });
   const sizes = SIZES[squeezed ? 'squeezed' : 'usual'];
 
   // The columns that end a day get the day line on their right; the others the session line. The

@@ -34,8 +34,12 @@ const SLOT_SHAPE = 'block w-full rounded px-1 py-1 text-center text-sm lg:px-2';
 // smaller writing, so "+ Sign up" and most names stay on one line.
 const SQUEEZED_SLOT_SHAPE = 'block w-full rounded px-px py-1 text-center text-[13px] sm:px-1 sm:text-sm lg:px-2';
 // A long name is cut off on a wide screen, as on the sheet. On a small one it wraps onto a second
-// line instead: there a cut-off name would hold its column wider than the screen.
+// line instead: a plain cut-off name would hold its column wider than the screen.
 const NAME_FIT = 'wrap-anywhere lg:truncate';
+// The public board keeps every name on one line on a small screen too, cut off with "…". Under lg the
+// name takes no width of its own (w-0) and fills whatever its column is (min-w-full), so a long name
+// can't push its column wider than the screen.
+const NAME_CUT = 'truncate max-lg:w-0 max-lg:min-w-full';
 
 const FILLED_SLOT: Record<RotaStyle['filledColour'], { base: string; hover: string }> = {
   green: { base: 'bg-emerald-400 text-emerald-950', hover: 'hover:bg-emerald-500' },
@@ -91,7 +95,10 @@ export type RotaGridClasses = {
   openSlot: string;
 };
 
-export function rotaGridClasses(style: RotaStyle, { squeezed = false }: { squeezed?: boolean } = {}): RotaGridClasses {
+export function rotaGridClasses(
+  style: RotaStyle,
+  { squeezed = false, cutLongNames = false }: { squeezed?: boolean; cutLongNames?: boolean } = {},
+): RotaGridClasses {
   const filled = FILLED_SLOT[style.filledColour];
   const slotShape = squeezed ? SQUEEZED_SLOT_SHAPE : SLOT_SHAPE;
   return {
@@ -102,7 +109,7 @@ export function rotaGridClasses(style: RotaStyle, { squeezed = false }: { squeez
     banner: BANNER[style.bannerColour],
     header: HEADER[style.headerColour],
     stripe: style.stripedRows ? STRIPE : '',
-    filledSlot: `${slotShape} ${NAME_FIT} font-semibold ${filled.base}`,
+    filledSlot: `${slotShape} ${cutLongNames ? NAME_CUT : NAME_FIT} font-semibold ${filled.base}`,
     filledSlotHover: filled.hover,
     openSlot: `${slotShape} ${OPEN_SLOT[style.openColour]}`,
   };
