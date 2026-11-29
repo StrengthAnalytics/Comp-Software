@@ -19,7 +19,6 @@ import { displayRotaTime } from '@/lib/rota/time';
 import { Button } from '@/components/ui/button';
 import { RotaDialog } from '@/components/rota/rota-dialog';
 import { RotaDayLinks } from '@/components/rota/rota-day-links';
-import { RotaFullName } from '@/components/rota/rota-full-name';
 import { openSlotCount, RotaGrid, type RotaGridRole } from '@/components/rota/rota-grid';
 import { rotaDayName, splitRotaDays } from '@/lib/rota/grid';
 import { FILLED_SWATCH, OPEN_SWATCH, type RotaGridClasses } from '@/lib/rota/style';
@@ -504,11 +503,7 @@ export function PublicRotaBoard({ competitionId, sections, withdrawalContact, lo
   }
 
   // A long name is cut off to keep it on one line; tapping it shows the whole name.
-  function renderFilledSlot(_role: RotaGridRole, volunteer: { name: string }, classes: RotaGridClasses) {
-    return <RotaFullName name={volunteer.name} className={classes.filledSlot} />;
-  }
-
-  const gridProps = { look, cutLongNames: true, renderFilled: renderFilledSlot, renderOpen: renderOpenSlot };
+  const gridProps = { look, cutLongNames: true, renderOpen: renderOpenSlot };
   const wholeRota = <RotaGrid sections={gridSections} {...gridProps} />;
 
   function handleSignedUp(details: RememberedVolunteer, remember: boolean) {
