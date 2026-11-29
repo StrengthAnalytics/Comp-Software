@@ -38,7 +38,8 @@ const SECTIONS = [column('c1', 'Sat', 'AM', ['Beth']), column('c2', 'Sat', 'PM',
 
 function previewCell(name: string): HTMLElement {
   const preview = screen.getByRole('region', { name: 'Preview' });
-  return within(preview).getByText(name).closest('td') as HTMLElement;
+  // A name is shown as on the public board: a button that opens its full name.
+  return within(preview).getByRole('button', { name }).closest('td') as HTMLElement;
 }
 
 afterEach(() => {
@@ -66,7 +67,7 @@ describe('RotaFormatting', () => {
     fireEvent.click(within(screen.getByRole('group', { name: 'Filled slots' })).getByRole('button', { name: 'Blue' }));
 
     expect(previewCell('Beth')).toHaveClass('border-b-4');
-    expect(within(screen.getByRole('region', { name: 'Preview' })).getByText('Beth')).toHaveClass('bg-sky-400');
+    expect(within(screen.getByRole('region', { name: 'Preview' })).getByRole('button', { name: 'Beth' })).toHaveClass('bg-sky-400');
     expect(screen.queryByRole('button', { name: /^Save/ })).toBeNull();
 
     // The picks save themselves once they settle.

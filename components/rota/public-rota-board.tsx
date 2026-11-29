@@ -502,7 +502,9 @@ export function PublicRotaBoard({ competitionId, sections, withdrawalContact, lo
     );
   }
 
-  const wholeRota = <RotaGrid sections={gridSections} look={look} renderOpen={renderOpenSlot} />;
+  // A long name is cut off to keep it on one line; tapping it shows the whole name.
+  const gridProps = { look, cutLongNames: true, renderOpen: renderOpenSlot };
+  const wholeRota = <RotaGrid sections={gridSections} {...gridProps} />;
 
   function handleSignedUp(details: RememberedVolunteer, remember: boolean) {
     if (remember) {
@@ -579,7 +581,7 @@ export function PublicRotaBoard({ competitionId, sections, withdrawalContact, lo
             <RotaDayLinks days={days} allDated={days.every((day) => day.dated)} />
             {days.map((day) => (
               <section key={day.anchorId} id={day.anchorId} aria-label={day.name} className="scroll-mt-4">
-                <RotaGrid sections={day.sections} look={look} renderOpen={renderOpenSlot} />
+                <RotaGrid sections={day.sections} {...gridProps} />
               </section>
             ))}
           </div>

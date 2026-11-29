@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { RotaFullName } from '@/components/rota/rota-full-name';
 import { ROTA_PHONE_SQUEEZE_COLUMNS, ROTA_SCROLL_END_TOLERANCE_PX, ROTA_SCROLL_STEP_FRACTION } from '@/lib/constants';
 import {
   buildRotaGrid,
@@ -33,7 +34,11 @@ type RotaGridProps = {
   sections: RotaGridSection[];
   // The organiser's formatting choices; the default look when not given.
   look?: RotaStyle;
-  // Renders one filled slot (a volunteer's name). Defaults to a plain coloured label. `classes`
+  // Keep every name on one line on a small screen, cut off with "…", tapping a cut-off name to see it
+  // whole (the public board). Otherwise a long name wraps there.
+  cutLongNames?: boolean;
+  // Renders one filled slot (a volunteer's name). Defaults to a coloured label (with `cutLongNames`,
+  // one that can be tapped to see the whole name). `classes`
   // carries the slot looks so a caller's button matches the grid.
   renderFilled?: (role: RotaGridRole, volunteer: { key: string; name: string }, classes: RotaGridClasses) => ReactNode;
   // Renders one open slot. Defaults to a plain "Open" label.
@@ -168,13 +173,27 @@ function MoreToTheRight({
   );
 }
 
-export function RotaGrid({ sections, look = DEFAULT_ROTA_STYLE, renderFilled, renderOpen }: RotaGridProps) {
+export function RotaGrid({
+  sections,
+  look = DEFAULT_ROTA_STYLE,
+  cutLongNames = false,
+  renderFilled,
+  renderOpen,
+}: RotaGridProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const grid = buildRotaGrid<RotaGridRole, RotaGridSection>(sections);
   const hasDayLabels = grid.dayGroups.some((group) => group.label !== null);
   const squeezed = grid.columns.length === ROTA_PHONE_SQUEEZE_COLUMNS;
-  const classes = rotaGridClasses(look, { squeezed });
+  const classes = rotaGridClasses(look, { squeezed, cutLongNames });
   const sizes = SIZES[squeezed ? 'squeezed' : 'usual'];
+
+  function defaultFilledSlot(name: string): ReactNode {
+    return cutLongNames ? (
+      <RotaFullName name={name} className={classes.filledSlot} />
+    ) : (
+      <span className={classes.filledSlot}>{name}</span>
+    );
+  }
 
   // The columns that end a day get the day line on their right; the others the session line. The
   // last column needs none — the table's own border closes it.
@@ -319,11 +338,7 @@ export function RotaGrid({ sections, look = DEFAULT_ROTA_STYLE, renderFilled, re
                         <ul className="space-y-1">
                           {role.filled.map((volunteer) => (
                             <li key={volunteer.key}>
-                              {renderFilled ? (
-                                renderFilled(role, volunteer, classes)
-                              ) : (
-                                <span className={classes.filledSlot}>{volunteer.name}</span>
-                              )}
+                              {renderFilled ? renderFilled(role, volunteer, classes) : defaultFilledSlot(volunteer.name)}
                             </li>
                           ))}
                           {Array.from({ length: openSlotCount(role) }, (_, slotIndex) => (

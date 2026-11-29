@@ -267,7 +267,8 @@ export function RotaFormatting({
         <h3 className="mb-2 text-sm font-semibold text-neutral-700">
           Preview{sections.length === 0 ? ' (sample rota)' : ''}
         </h3>
-        <RotaGrid sections={sections.length > 0 ? sections : SAMPLE_SECTIONS} look={style} />
+        {/* Names as volunteers see them on the public board. */}
+        <RotaGrid sections={sections.length > 0 ? sections : SAMPLE_SECTIONS} look={style} cutLongNames />
       </section>
     </div>
   );
